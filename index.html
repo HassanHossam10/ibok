@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank of Khartoum - iBOK</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        body {
+            background-color: #f4f6f9;
+            background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1h2v2H1V1zm4 0h2v2H5V1zm4 0h2v2H9V1zm4 0h2v2h-2V1zm4 0h2v2h-2V1z' fill='%23e5e5e5' fill-opacity='0.5' fill-rule='evenodd'/%3E%3C/svg%3E");
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: direction 0.3s;
+        }
+        .header {
+            background: linear-gradient(to right, #c62828, #e53935, #d32f2f);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 4px solid #ffb300;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header-logo { display: flex; align-items: center; gap: 10px; color: white; }
+        .header-logo i { font-size: 32px; }
+        .header-logo .logo-text { display: flex; flex-direction: column; line-height: 1.2; }
+        .header-logo .logo-text .ar { font-size: 18px; font-weight: 700; }
+        .header-logo .logo-text .en { font-size: 12px; opacity: 0.9; }
+        .main-content {
+            flex: 1; padding: 20px; max-width: 500px; margin: 0 auto; width: 100%;
+            display: flex; flex-direction: column; gap: 20px;
+        }
+        .login-card {
+            background: white; border-radius: 12px; padding: 30px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; position: relative;
+        }
+        .lang-switch {
+            position: absolute; top: 15px; left: 15px; background: #f0f0f0;
+            border: 1px solid #ddd; border-radius: 20px; padding: 4px 10px;
+            font-size: 12px; font-weight: bold; color: #333; cursor: pointer;
+            display: flex; align-items: center; gap: 5px; transition: all 0.3s;
+            z-index: 10;
+        }
+        body[dir="ltr"] .lang-switch {
+            left: auto;
+            right: 15px;
+        }
+        .lang-switch:hover { background: #e0e0e0; }
+        .lang-switch i { color: #d32f2f; }
+        .login-title { font-size: 22px; color: #333; margin-bottom: 25px; font-weight: 600; margin-top: 10px; }
+        .btn-login {
+            display: flex; align-items: center; justify-content: space-between; width: 100%;
+            background-color: #d32f2f; color: white; padding: 15px 20px; border-radius: 8px;
+            text-decoration: none; font-size: 16px; font-weight: 600; margin-bottom: 15px;
+            transition: background 0.3s; border: none; cursor: pointer;
+        }
+        .btn-login:last-child { margin-bottom: 0; }
+        .btn-login:hover { background-color: #b71c1c; }
+        .btn-login .btn-content { display: flex; align-items: center; gap: 15px; }
+        .btn-login i { font-size: 20px; }
+        .info-card {
+            background: white; border-radius: 12px; padding: 25px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); display: flex; flex-direction: column;
+            align-items: center; justify-content: center; text-decoration: none;
+            gap: 10px; transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .info-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+        .info-card i { font-size: 32px; color: #333; position: relative; }
+        .info-card i .badge {
+            position: absolute; bottom: -5px; right: -5px; font-size: 14px;
+            color: #d32f2f; background: white; border-radius: 50%; padding: 2px;
+        }
+        .info-card span { font-size: 15px; color: #666; font-weight: 600; }
+        .slider-container {
+            background: white; border-radius: 12px; overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); position: relative;
+            height: 200px; margin-top: 10px;
+        }
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0; transition: opacity 0.8s ease-in-out;
+        }
+        .slide.active { opacity: 1; }
+        .slide img { width: 100%; height: 100%; object-fit: cover; }
+        .slide-overlay {
+            position: absolute; bottom: 0; left: 0; width: 100%; padding: 15px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            color: white; text-align: right; direction: rtl;
+        }
+        .slide-overlay h4 { font-size: 14px; margin-bottom: 5px; font-weight: 700; }
+        .slide-overlay p { font-size: 10px; opacity: 0.9; line-height: 1.4; }
+        body[dir="ltr"] .slide-overlay { text-align: left; direction: ltr; }
+        .footer {
+            background: white; padding: 15px 20px; display: flex; align-items: center;
+            justify-content: space-between; border-top: 2px solid #ddd;
+            max-width: 500px; margin: 0 auto; width: 100%;
+        }
+        .footer .copyright { font-size: 14px; color: #333; font-weight: 600; }
+        .footer .social-icons { display: flex; gap: 12px; }
+        .footer .social-icons i { font-size: 20px; color: #25D366; cursor: pointer; }
+        .footer .social-icons i:nth-child(2) { color: #0077b5; }
+        .footer .social-icons i:nth-child(3) { color: #000; }
+        .footer .social-icons i:nth-child(4) { color: #1877f2; }
+    </style>
+</head>
+<body dir="rtl">
+
+    <header class="header">
+        <div class="header-logo">
+            <i class="fa-solid fa-building-columns"></i>
+            <div class="logo-text">
+                <span class="ar" id="header-title-ar">بنك الخرطوم</span>
+                <span class="en" id="header-title-en">Bank of Khartoum</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="login-card">
+            <!-- زر تغيير اللغة -->
+            <div class="lang-switch" onclick="toggleLanguage()">
+                <i class="fa-solid fa-globe"></i>
+               <span id="lang-text">English</span>
+            </div>
+            <div class="login-title" id="login-title-text">تسجيل الدخول إلى</div>
+            <a href="login.html" class="btn-login">
+                <div class="btn-content">
+                    <i class="fa-solid fa-users"></i>
+                    <span id="btn-ibok-text">الخدمات المصرفية للأفراد</span>
+                </div>
+                <i class="fa-solid fa-arrow-left" id="arrow-1"></i>
+            </a>
+            <a href="login.html" class="btn-login">
+                <div class="btn-content">
+                    <i class="fa-solid fa-building"></i>
+                    <span id="btn-ibok-plus-text">اي بوك بلس للشركات</span>
+                </div>
+                <i class="fa-solid fa-arrow-left" id="arrow-2"></i>
+            </a>
+        </div>
+
+        <a href="#" class="info-card">
+            <i class="fa-solid fa-user"><i class="fa-solid fa-circle-info badge"></i></i>
+            <span id="info-about">من نحن</span>
+        </a>
+        <a href="#" class="info-card">
+            <i class="fa-solid fa-file-contract"><i class="fa-solid fa-circle-check badge"></i></i>
+            <span id="info-terms">الشروط والأحكام</span>
+        </a>
+        <a href="#" class="info-card">
+            <i class="fa-solid fa-location-dot"><i class="fa-solid fa-circle-dot badge"></i></i>
+            <span id="info-branches">الفروع / الصرافات الآلية</span>
+        </a>
+        <a href="#" class="info-card">
+            <i class="fa-solid fa-headset"><i class="fa-solid fa-envelope badge"></i></i>
+            <span id="info-contact">اتصل بنا</span>
+        </a>
+
+        <div class="slider-container">
+            <div class="slide active">
+                <img src="/slide1.jpg" alt="Slide 1" onerror="this.src='https://ib.bok-sd.com/mfmbs/bok/assets/images/1.jpg'">
+                <div class="slide-overlay">
+                    <h4 id="slide-title-1">اي بوك بلس (للشركات)</h4>
+                    <p id="slide-desc-1">تتيح هذه الخدمة للشركات إدارة حساباتها وتدويل الأموال والمدفوعات والاطلاع على كشف الحسابات.</p>
+                </div>
+            </div>
+            <div class="slide">
+                <img src="/slide2.jpg" alt="Slide 2" onerror="this.src='https://ib.bok-sd.com/mfmbs/bok/assets/images/5.jpg'">
+                <div class="slide-overlay">
+                    <h4 id="slide-title-2">خدمات مصرفية متميزة</h4>
+                    <p id="slide-desc-2">نقدم لك أحدث الحلول المصرفية الرقمية لتلبية جميع احتياجاتك المالية بسهولة وأمان.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="copyright" id="footer-text">©2026 iBOK | بنك الخرطوم</div>
+        <div class="social-icons">
+            <i class="fa-brands fa-whatsapp"></i>
+            <i class="fa-brands fa-linkedin"></i>
+            <i class="fa-brands fa-x-twitter"></i>
+            <i class="fa-brands fa-facebook"></i>
+        </div>
+    </footer>
+
+    <script>
+        let isArabic = true;
+
+        const texts = {
+            ar: {
+                loginTitle: "تسجيل الدخول إلى",
+                btnIbok: "الخدمات المصرفية للأفراد",
+                btnIbokPlus: "اي بوك بلس للشركات",
+                about: "من نحن",
+                terms: "الشروط والأحكام",
+                branches: "الفروع / الصرافات الآلية",
+                contact: "اتصل بنا",
+                footer: "©2026 iBOK | بنك الخرطوم",
+                slideTitle1: "اي بوك بلس (للشركات)",
+                slideDesc1: "تتيح هذه الخدمة للشركات إدارة حساباتها وتدويل الأموال والمدفوعات والاطلاع على كشف الحسابات.",
+                slideTitle2: "خدمات مصرفية متميزة",
+                slideDesc2: "نقدم لك أحدث الحلول المصرفية الرقمية لتلبية جميع احتياجاتك المالية بسهولة وأمان.",
+                langText: "English"
+            },
+            en: {
+                loginTitle: "Login to",
+                btnIbok: "iBOK Login",
+                btnIbokPlus: "iBOK+ Login",
+                about: "About Us",
+                terms: "Terms and Conditions",
+                branches: "Branches / ATMs",
+                contact: "Contact Us",
+                footer: "©2026 iBOK | Bank of Khartoum",
+                slideTitle1: "iBOK Plus (For Business)",
+                slideDesc1: "This service allows companies to manage their accounts, transfers, payments, and view statements.",
+                slideTitle2: "Premium Banking Services",
+                slideDesc2: "We offer the latest digital banking solutions to meet all your financial needs easily and securely.",
+                langText: "عربي"
+            }
+        };
+
+        function toggleLanguage() {
+            isArabic = !isArabic;
+            const body = document.body;
+            const langText = document.getElementById('lang-text');
+            const t = isArabic ? texts.ar : texts.en;
+
+            body.setAttribute('dir', isArabic ? 'rtl' : 'ltr');
+            langText.textContent = t.langText;
+
+            document.getElementById('login-title-text').textContent = t.loginTitle;
+            document.getElementById('btn-ibok-text').textContent = t.btnIbok;
+            document.getElementById('btn-ibok-plus-text').textContent = t.btnIbokPlus;
+            document.getElementById('info-about').textContent = t.about;
+            document.getElementById('info-terms').textContent = t.terms;
+            document.getElementById('info-branches').textContent = t.branches;
+            document.getElementById('info-contact').textContent = t.contact;
+            document.getElementById('footer-text').textContent = t.footer;
+            document.getElementById('slide-title-1').textContent = t.slideTitle1;
+            document.getElementById('slide-desc-1').textContent = t.slideDesc1;
+            document.getElementById('slide-title-2').textContent = t.slideTitle2;
+            document.getElementById('slide-desc-2').textContent = t.slideDesc2;
+
+            const arrows = document.querySelectorAll('.btn-login .fa-arrow-right, .btn-login .fa-arrow-left');
+            arrows.forEach(arrow => {
+                if(isArabic) {
+                    arrow.classList.remove('fa-arrow-right');
+                    arrow.classList.add('fa-arrow-left');
+                } else {
+                    arrow.classList.remove('fa-arrow-left');
+                    arrow.classList.add('fa-arrow-right');
+                }
+            });
+        }
+
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+
+        function nextSlide() {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }
+
+        setInterval(nextSlide, 4000);
+    </script>
+</body>
+</html>
